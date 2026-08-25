@@ -22,8 +22,11 @@ Przy pierwszym uruchomieniu aplikacja automatycznie tworzy przykładowe dane dem
   oraz korekta stanu.
 - **Historia operacji** — data, produkt, SKU, typ operacji, zmiana ilości, stan przed i po,
   z wyszukiwaniem i filtrem typu.
-- **Wyszukiwanie i filtrowanie** — po nazwie i SKU, filtr kategorii i statusu, sortowanie po nazwie,
-  ilości i cenie.
+- **Wyszukiwanie i filtrowanie** — po nazwie i SKU, filtr kategorii i statusu.
+- **Sortowanie** — klikalny nagłówek każdej kolumny (poza „Akcje") ze wskaźnikiem kierunku,
+  obsługa z klawiatury i `aria-sort`; ta sama kolejność dostępna z listy „Sortowanie".
+  Status sortuje się po pilności (`Out of stock` → `Low stock` → `In stock`), a produkty
+  bez lokalizacji zawsze lądują na końcu.
 - **Statusy zapasu** — `In stock`, `Low stock`, `Out of stock` wyliczane z ilości i poziomu minimalnego.
 - **Kategorie** — zarządzane w Ustawieniach, zapisywane lokalnie.
 - **Import / eksport JSON** — backup i przenoszenie danych, walidacja struktury oraz potwierdzenie

@@ -6,6 +6,27 @@ window.Products = (function () {
     in: { key: "in", label: "In stock", cls: "badge-in" },
   };
 
+  /* Status sortujemy po pilności, nie alfabetycznie — braki na górze. */
+  const STATUS_ORDER = { out: 0, low: 1, in: 2 };
+  const TEXT_FIELDS = ["name", "category", "location"];
+
+  const SORT_OPTIONS = [
+    ["name-asc", "Nazwa A-Z"],
+    ["name-desc", "Nazwa Z-A"],
+    ["category-asc", "Kategoria A-Z"],
+    ["category-desc", "Kategoria Z-A"],
+    ["quantity-asc", "Ilość rosnąco"],
+    ["quantity-desc", "Ilość malejąco"],
+    ["minStock-asc", "Minimum rosnąco"],
+    ["minStock-desc", "Minimum malejąco"],
+    ["price-asc", "Cena rosnąco"],
+    ["price-desc", "Cena malejąco"],
+    ["location-asc", "Lokalizacja A-Z"],
+    ["location-desc", "Lokalizacja Z-A"],
+    ["status-asc", "Status: od braków"],
+    ["status-desc", "Status: od pełnych"],
+  ];
+
   function statusOf(product) {
     if (product.quantity <= 0) return STATUS.out;
     if (product.quantity <= product.minStock) return STATUS.low;
@@ -251,6 +272,30 @@ window.Products = (function () {
   /* ----- Ekran listy ----- */
   const filters = { q: "", category: "", status: "", sort: "name-asc" };
 
+  function compareBy(a, b, field) {
+    if (field === "status") return STATUS_ORDER[statusOf(a).key] - STATUS_ORDER[statusOf(b).key];
+    if (TEXT_FIELDS.indexOf(field) !== -1) {
+      return String(a[field] || "").localeCompare(String(b[field] || ""), "pl");
+    }
+    return (Number(a[field]) || 0) - (Number(b[field]) || 0);
+  }
+
+  /* Nagłówek klikalny i osiągalny z klawiatury, ze wskaźnikiem kierunku
+     oraz aria-sort dla czytników ekranu. */
+  function sortHeader(label, field, extraClass) {
+    const parts = filters.sort.split("-");
+    const active = parts[0] === field;
+    const asc = parts[1] === "asc";
+    const cls = ["sortable", extraClass || "", active ? "sorted" : ""].filter(Boolean).join(" ");
+    const aria = active ? ' aria-sort="' + (asc ? "ascending" : "descending") + '"' : "";
+    const indicator = active ? (asc ? "▲" : "▼") : "";
+    return (
+      '<th class="' + cls + '" data-sort="' + field + '" tabindex="0" role="button"' + aria + ">" +
+      UI.escapeHtml(label) +
+      '<span class="sort-ind" aria-hidden="true">' + indicator + "</span></th>"
+    );
+  }
+
   function filtered() {
     const q = filters.q.trim().toLowerCase();
     let list = all().filter((p) => {
@@ -262,8 +307,14 @@ window.Products = (function () {
     const [field, dir] = filters.sort.split("-");
     const mul = dir === "desc" ? -1 : 1;
     list.sort((a, b) => {
-      if (field === "name") return a.name.localeCompare(b.name, "pl") * mul;
-      return (a[field] - b[field]) * mul;
+      // Produkty bez lokalizacji lądują na końcu niezależnie od kierunku —
+      // inaczej myślniki zajmowałyby górę tabeli.
+      if (field === "location") {
+        const emptyA = !String(a.location || "").trim();
+        const emptyB = !String(b.location || "").trim();
+        if (emptyA !== emptyB) return emptyA ? 1 : -1;
+      }
+      return compareBy(a, b, field) * mul;
     });
     return list;
   }
@@ -297,12 +348,10 @@ window.Products = (function () {
             <div class="field" style="flex:1 1 180px">
               <label for="fsort">Sortowanie</label>
               <select id="fsort">
-                <option value="name-asc" ${filters.sort === "name-asc" ? "selected" : ""}>Nazwa A-Z</option>
-                <option value="name-desc" ${filters.sort === "name-desc" ? "selected" : ""}>Nazwa Z-A</option>
-                <option value="quantity-asc" ${filters.sort === "quantity-asc" ? "selected" : ""}>Ilość rosnąco</option>
-                <option value="quantity-desc" ${filters.sort === "quantity-desc" ? "selected" : ""}>Ilość malejąco</option>
-                <option value="price-asc" ${filters.sort === "price-asc" ? "selected" : ""}>Cena rosnąco</option>
-                <option value="price-desc" ${filters.sort === "price-desc" ? "selected" : ""}>Cena malejąco</option>
+                ${SORT_OPTIONS.map(
+                  (o) =>
+                    `<option value="${o[0]}" ${filters.sort === o[0] ? "selected" : ""}>${UI.escapeHtml(o[1])}</option>`
+                ).join("")}
               </select>
             </div>
           </div>
@@ -352,13 +401,13 @@ window.Products = (function () {
         <table>
           <thead>
             <tr>
-              <th class="sortable" data-sort="name">Nazwa / SKU</th>
-              <th>Kategoria</th>
-              <th class="num sortable" data-sort="quantity">Stan</th>
-              <th class="num">Min.</th>
-              <th class="num sortable" data-sort="price">Cena</th>
-              <th>Lokalizacja</th>
-              <th>Status</th>
+              ${sortHeader("Nazwa / SKU", "name")}
+              ${sortHeader("Kategoria", "category")}
+              ${sortHeader("Stan", "quantity", "num")}
+              ${sortHeader("Min.", "minStock", "num")}
+              ${sortHeader("Cena", "price", "num")}
+              ${sortHeader("Lokalizacja", "location")}
+              ${sortHeader("Status", "status")}
               <th class="num">Akcje</th>
             </tr>
           </thead>
@@ -372,7 +421,7 @@ window.Products = (function () {
                   <td class="num">${UI.number(p.quantity)}</td>
                   <td class="num">${UI.number(p.minStock)}</td>
                   <td class="num">${UI.money(p.price)}</td>
-                  <td>${UI.escapeHtml(p.location || "—")}</td>
+                  <td>${UI.escapeHtml(String(p.location || "").trim() || "—")}</td>
                   <td><span class="badge ${st.cls}">${st.label}</span></td>
                   <td>
                     <div class="row-actions">
@@ -390,9 +439,16 @@ window.Products = (function () {
       </div>
     `;
 
-    panel.querySelectorAll("th.sortable").forEach((th) =>
-      th.addEventListener("click", () => sortBy(th.getAttribute("data-sort")))
-    );
+    panel.querySelectorAll("th.sortable").forEach((th) => {
+      const field = th.getAttribute("data-sort");
+      th.addEventListener("click", () => sortBy(field));
+      th.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " " || e.key === "Spacebar") {
+          e.preventDefault();
+          sortBy(field);
+        }
+      });
+    });
 
     panel.querySelectorAll("tbody tr").forEach((tr) => {
       const product = byId(tr.getAttribute("data-id"));

@@ -114,6 +114,9 @@ th, td { padding: 10px 14px; text-align: left; border-bottom: 1px solid var(--bo
 th { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.03em; background: #fafbfc; }
 th.sortable { cursor: pointer; user-select: none; }
 th.sortable:hover { color: var(--text); }
+th.sortable:focus-visible { outline: 2px solid rgba(31, 111, 235, 0.35); outline-offset: -2px; }
+th.sorted { color: var(--text); }
+.sort-ind { display: inline-block; width: 10px; font-size: 9px; margin-left: 4px; }
 tbody tr.clickable { cursor: pointer; }
 tbody tr.clickable:hover { background: #f7f9fc; }
 td.num, th.num { text-align: right; }
