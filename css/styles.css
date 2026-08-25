@@ -12,9 +12,54 @@
   --warn-bg: #fdf3e0;
   --danger: #b3261e;
   --danger-bg: #fdeceb;
+  --surface-2: #fafbfc;
+  --row-hover: #f7f9fc;
+  --hover: rgba(0, 0, 0, 0.06);
+  --btn-hover: #f1f3f6;
+  --danger-dark: #94201a;
+  --neutral-bg: #eef1f5;
+  --overlay: rgba(16, 23, 36, 0.5);
+  --toast-bg: #101724;
+  --sidebar-bg: #101724;
+  --focus-ring: rgba(31, 111, 235, 0.35);
   --radius: 10px;
   --shadow: 0 1px 2px rgba(20, 30, 45, 0.06), 0 6px 18px rgba(20, 30, 45, 0.06);
 }
+
+/* Motyw ciemny. Atrybut data-theme ustawia js/theme.js — zawsze na konkretną
+   wartość "light" albo "dark", nigdy na "auto". Dzięki temu paleta jest tu
+   zdefiniowana raz, bez powielania jej pod @media (prefers-color-scheme). */
+:root[data-theme="dark"] {
+  --bg: #0d1117;
+  --surface: #161b22;
+  --text: #e6edf3;
+  --muted: #8b949e;
+  --border: #2b323b;
+  /* Odcień dobrany tak, by biały tekst na przycisku dawał 4.93:1 (WCAG AA dla
+     tekstu), a sam przycisk 3.84:1 wobec tła strony (AA dla elementów UI). */
+  --primary: #356ecd;
+  --primary-dark: #2a61ba;
+  --success: #56d4a0;
+  --success-bg: #102f24;
+  --warn: #e3b341;
+  --warn-bg: #33280f;
+  --danger: #f0776c;
+  --danger-bg: #3a1a17;
+  --surface-2: #1c232c;
+  --row-hover: #1f2731;
+  --hover: rgba(255, 255, 255, 0.08);
+  --btn-hover: #222a34;
+  --danger-dark: #c85a50;
+  --neutral-bg: #232b35;
+  --overlay: rgba(1, 4, 9, 0.7);
+  --toast-bg: #2b323b;
+  --sidebar-bg: #0a0e14;
+  --focus-ring: rgba(93, 150, 240, 0.5);
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 6px 18px rgba(0, 0, 0, 0.35);
+}
+
+:root { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
 
 * { box-sizing: border-box; }
 
@@ -36,7 +81,7 @@ a { color: inherit; text-decoration: none; }
 .sidebar {
   width: 232px;
   flex: 0 0 232px;
-  background: #101724;
+  background: var(--sidebar-bg);
   color: #d8dee8;
   display: flex;
   flex-direction: column;
@@ -62,7 +107,9 @@ a { color: inherit; text-decoration: none; }
   background: var(--surface); border-bottom: 1px solid var(--border);
   padding: 12px 20px; position: sticky; top: 0; z-index: 5;
 }
-.page-title { font-size: 18px; }
+/* Tytuł musi dać się skurczyć — w topbarze siedzą obok niego przycisk motywu
+   i akcje ekranu, a przy wąskim oknie inaczej wypychają je poza kadr. */
+.page-title { font-size: 18px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .topbar-actions { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; }
 .content { padding: 20px; max-width: 1280px; width: 100%; }
 
@@ -72,18 +119,18 @@ a { color: inherit; text-decoration: none; }
   padding: 8px 13px; border-radius: 8px; font-size: 13px; font-weight: 500;
   cursor: pointer; font-family: inherit;
 }
-.btn:hover { background: #f1f3f6; }
+.btn:hover { background: var(--btn-hover); }
 .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
 .btn-primary:hover { background: var(--primary-dark); }
 .btn-danger { background: var(--danger); border-color: var(--danger); color: #fff; }
-.btn-danger:hover { background: #94201a; }
+.btn-danger:hover { background: var(--danger-dark); }
 .btn-sm { padding: 5px 9px; font-size: 12px; }
 .icon-btn {
   border: none; background: transparent; color: inherit; cursor: pointer;
   padding: 6px; border-radius: 8px; display: inline-flex;
 }
 .icon-btn svg { width: 20px; height: 20px; }
-.icon-btn:hover { background: rgba(0, 0, 0, 0.06); }
+.icon-btn:hover { background: var(--hover); }
 #menuToggle { display: none; }
 
 /* Cards */
@@ -111,11 +158,11 @@ a { color: inherit; text-decoration: none; }
 .table-wrap { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; }
 th, td { padding: 10px 14px; text-align: left; border-bottom: 1px solid var(--border); white-space: nowrap; }
-th { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.03em; background: #fafbfc; }
+th { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.03em; background: var(--surface-2); }
 th.sortable { cursor: pointer; user-select: none; }
 th.sortable:hover { color: var(--text); }
 tbody tr.clickable { cursor: pointer; }
-tbody tr.clickable:hover { background: #f7f9fc; }
+tbody tr.clickable:hover { background: var(--row-hover); }
 td.num, th.num { text-align: right; }
 .row-actions { display: flex; gap: 6px; justify-content: flex-end; }
 
@@ -126,7 +173,7 @@ td.num, th.num { text-align: right; }
 .badge-in { background: var(--success-bg); color: var(--success); }
 .badge-low { background: var(--warn-bg); color: var(--warn); }
 .badge-out { background: var(--danger-bg); color: var(--danger); }
-.badge-neutral { background: #eef1f5; color: var(--muted); }
+.badge-neutral { background: var(--neutral-bg); color: var(--muted); }
 
 .empty { padding: 28px; text-align: center; color: var(--muted); }
 
@@ -139,7 +186,7 @@ input, select, textarea {
   padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px;
   background: var(--surface); width: 100%;
 }
-input:focus, select:focus, textarea:focus { outline: 2px solid rgba(31, 111, 235, 0.35); outline-offset: 0; border-color: var(--primary); }
+input:focus, select:focus, textarea:focus { outline: 2px solid var(--focus-ring); outline-offset: 0; border-color: var(--primary); }
 textarea { resize: vertical; min-height: 70px; }
 .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .form-grid .full { grid-column: 1 / -1; }
@@ -154,7 +201,7 @@ textarea { resize: vertical; min-height: 70px; }
 /* Modal */
 .modal-backdrop[hidden] { display: none; }
 .modal-backdrop {
-  position: fixed; inset: 0; background: rgba(16, 23, 36, 0.5);
+  position: fixed; inset: 0; background: var(--overlay);
   display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 40;
 }
 .modal {
@@ -169,7 +216,7 @@ textarea { resize: vertical; min-height: 70px; }
 /* Toasts */
 .toasts { position: fixed; bottom: 18px; right: 18px; display: flex; flex-direction: column; gap: 8px; z-index: 60; }
 .toast {
-  background: #101724; color: #fff; padding: 10px 14px; border-radius: 8px;
+  background: var(--toast-bg); color: #fff; padding: 10px 14px; border-radius: 8px;
   font-size: 13px; box-shadow: var(--shadow); max-width: 320px;
 }
 .toast.error { background: var(--danger); }
@@ -185,3 +232,10 @@ textarea { resize: vertical; min-height: 70px; }
   .form-grid, .detail-grid { grid-template-columns: 1fr; }
   .content { padding: 14px; }
 }
+
+/* Przełącznik motywu — widoczna jest tylko ikona aktualnego trybu */
+#themeToggle svg { display: none; }
+:root:not([data-theme]) #themeToggle .icon-auto,
+:root[data-theme-pref="auto"] #themeToggle .icon-auto,
+:root[data-theme-pref="light"] #themeToggle .icon-light,
+:root[data-theme-pref="dark"] #themeToggle .icon-dark { display: block; }

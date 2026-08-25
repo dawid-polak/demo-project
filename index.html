@@ -9,6 +9,20 @@
       content="Lokalna aplikacja do zarządzania magazynem: produkty, przyjęcia, wydania, korekty, historia operacji i raporty."
     />
     <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+    <script>
+      // Ustawia motyw zanim cokolwiek zostanie namalowane — bez tego przy
+      // ciemnym motywie widać błysk bieli. Pełna logika: js/theme.js
+      (function () {
+        try {
+          var pref = localStorage.getItem("wms.theme") || "auto";
+          var dark =
+            pref === "dark" ||
+            (pref === "auto" && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+          document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+          document.documentElement.setAttribute("data-theme-pref", pref);
+        } catch (err) {}
+      })();
+    </script>
     <link rel="stylesheet" href="css/styles.css" />
   </head>
   <body>
@@ -53,6 +67,11 @@
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
           </button>
           <h1 class="page-title" id="pageTitle">Dashboard</h1>
+          <button class="icon-btn" id="themeToggle" aria-label="Zmień motyw" title="Motyw: automatyczny (wg systemu)">
+            <svg class="icon-auto" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 3.8v16.4a8.2 8.2 0 0 0 0-16.4Z" fill="currentColor"/></svg>
+            <svg class="icon-light" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.6v2.4m0 14v2.4M2.6 12H5m14 0h2.4M5.3 5.3 7 7m10 10 1.7 1.7M18.7 5.3 17 7M7 17l-1.7 1.7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+            <svg class="icon-dark" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.4A8.4 8.4 0 0 1 9.6 4a8.4 8.4 0 1 0 10.4 10.4Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+          </button>
           <div class="topbar-actions" id="topbarActions"></div>
         </header>
         <main class="content" id="view"></main>
@@ -76,6 +95,7 @@
 
     <script src="js/storage.js"></script>
     <script src="js/ui.js"></script>
+    <script src="js/theme.js"></script>
     <script src="js/products.js"></script>
     <script src="js/inventory.js"></script>
     <script src="js/dashboard.js"></script>

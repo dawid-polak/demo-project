@@ -29,6 +29,9 @@ Przy pierwszym uruchomieniu aplikacja automatycznie tworzy przykładowe dane dem
 - **Import / eksport JSON** — backup i przenoszenie danych, walidacja struktury oraz potwierdzenie
   przed nadpisaniem.
 - **Reset demo data** — czyści dane i ładuje ponownie zestaw demonstracyjny (z potwierdzeniem).
+- **Motyw jasny / ciemny** — przycisk w pasku górnym przełącza między trybem automatycznym
+  (według ustawień systemu), jasnym i ciemnym. Wybór zapisywany pod kluczem `wms.theme`,
+  osobno od danych magazynu, więc przeżywa import i reset danych demo.
 
 ## Struktura projektu
 
@@ -37,6 +40,7 @@ index.html          # jedyny plik startowy
 css/styles.css      # styl aplikacji
 js/storage.js       # warstwa danych (localStorage) + dane demo
 js/ui.js            # pomocniki UI: modal, toasty, formatowanie
+js/theme.js         # motyw jasny/ciemny (auto wg systemu), zapis w wms.theme
 js/products.js      # model produktów, CRUD, ekran listy
 js/inventory.js     # operacje magazynowe i zapis do historii
 js/dashboard.js     # ekran dashboardu
