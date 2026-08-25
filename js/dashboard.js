@@ -15,6 +15,7 @@ window.Dashboard = (function () {
       .filter((p) => p.quantity <= p.minStock)
       .sort((a, b) => a.quantity - b.quantity);
     const recent = Inventory.movements().slice(0, 8);
+    const rotating = Inventory.topRotating({ days: 30, limit: 5 });
 
     container.innerHTML = `
       <div class="cards">
@@ -46,6 +47,28 @@ window.Dashboard = (function () {
                   })
                   .join("")}</tbody></table></div>`
             : '<div class="empty">Wszystkie produkty mają wystarczający zapas.</div>'
+        }
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><h2>Najszybciej rotujące produkty</h2><span class="hint">suma wydań z ostatnich 30 dni</span></div>
+        ${
+          rotating.length
+            ? `<div class="table-wrap"><table>
+                <thead><tr><th>Nazwa / SKU</th><th>Kategoria</th><th class="num">Wydano</th><th class="num">Operacje</th><th class="num">Stan obecny</th></tr></thead>
+                <tbody>${rotating
+                  .map((r) => {
+                    const p = Products.byId(r.productId);
+                    return `<tr class="${p ? "clickable" : ""}"${p ? ` data-id="${p.id}"` : ""}>
+                      <td><strong>${UI.escapeHtml(r.productName)}</strong><br /><span class="hint">${UI.escapeHtml(r.sku)}</span></td>
+                      <td>${p ? UI.escapeHtml(p.category) : "—"}</td>
+                      <td class="num">${UI.number(r.issued)}</td>
+                      <td class="num">${UI.number(r.operations)}</td>
+                      <td class="num">${p ? UI.number(p.quantity) : "—"}</td>
+                    </tr>`;
+                  })
+                  .join("")}</tbody></table></div>`
+            : '<div class="empty">Brak wydań w ostatnich 30 dniach.</div>'
         }
       </div>
 

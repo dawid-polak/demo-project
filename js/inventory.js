@@ -38,6 +38,39 @@ window.Inventory = (function () {
     return movements().filter((m) => m.productId === productId);
   }
 
+  /* Ranking rotacji: suma wydanych sztuk w oknie ostatnich N dni.
+     Liczony wyłącznie z historii ruchów, bez sięgania do Products — dzięki temu
+     produkt usunięty z katalogu nadal pojawia się w zestawieniu. */
+  function topRotating(options) {
+    const opts = options || {};
+    const days = opts.days || 30;
+    const limit = opts.limit || 5;
+    const since = Date.now() - days * 86400000;
+    const totals = {};
+
+    movements().forEach((m) => {
+      if (m.type !== "issue") return;
+      const time = new Date(m.date).getTime();
+      if (!Number.isFinite(time) || time < since) return;
+      if (!totals[m.productId]) {
+        totals[m.productId] = {
+          productId: m.productId,
+          productName: m.productName,
+          sku: m.sku,
+          issued: 0,
+          operations: 0,
+        };
+      }
+      totals[m.productId].issued += Math.abs(m.change);
+      totals[m.productId].operations += 1;
+    });
+
+    return Object.keys(totals)
+      .map((id) => totals[id])
+      .sort((a, b) => b.issued - a.issued || a.productName.localeCompare(b.productName, "pl"))
+      .slice(0, limit);
+  }
+
   function apply(productId, type, value, note) {
     const product = Products.byId(productId);
     if (!product) return { ok: false, error: "Produkt nie istnieje." };
@@ -108,5 +141,5 @@ window.Inventory = (function () {
     });
   }
 
-  return { TYPES, typeLabel, log, movements, forProduct, apply, openOperation };
+  return { TYPES, typeLabel, log, movements, forProduct, topRotating, apply, openOperation };
 })();
